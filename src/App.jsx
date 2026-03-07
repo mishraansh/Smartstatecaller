@@ -1,63 +1,57 @@
-import { useState } from 'react'
-
-import './App.css'
+import { useState } from "react";
+import QueueForm from "./components/QueueForm";
+import "./App.css";
+import QueueDisplay from "./components/QueueDisplay";
 
 function App() {
-  const [count, setCount] = useState(0)
-   const [countToSet, setCountToSet] = useState(0)
-  // count = count +1; do not do this
-  // const increment = (numval) => {
-  //   setCount(numval+1)
-  //   setCount((prev) => prev+numVal+1)
-  // }
-
+  const [queue, setQueue] = useState([]);
+  const addToQueue = (customer) => {
+    // add data to Queue
+    setQueue([...queue, { ...customer, id: Date.now(), status: "waiting" }]);
+  };
+  const updateStatus = (id, newStatus) => {
+    // change data in Queue
+    setQueue(
+      queue.map((customer) => 
+        customer.id === id ? { ...customer, status: newStatus } : customer
+      ),
+    );
+  };
+  const removeFormQueue = (id) => {
+    // remove data Queue
+    setQueue(queue.filter((customer) => customer.id !== id));
+  };
 
   return (
-    <>
-    
-    <div className='card' >
-       <h1>Counter is on {count}</h1>
-      
+    <div className="app">
+      <header>
+        <h1>Queue Mangement System</h1>
+        <p>Manage your customers efficiently</p>
+      </header>
+      <main>
+        <QueueForm onAdd={addToQueue} />
+        <QueueDisplay
+          queue={queue}
+          onUpdateStatus={updateStatus}
+          onRemove={removeFormQueue}
+        />
+      </main>
     </div>
-    <div>
-      
-      <button onClick={ () => setCount(count+1)} style={{margin: "0 5px" }}>Increase</button>
-      <button onClick={ () =>  setCount((count) => Math.max(count-1, 0))} style={{margin: "0 5px" }}>Descrease</button>
-      <button onClick={ () =>  setCount((count) => 0)} style={{margin: "0 5px" }}>Reset</button>
-
-    </div>
-    <div style={{ margin: "10px 0"}}>
-      <input 
-      
-      style={{
-        width: "100px",
-        border:"1px solid white",
-        margin: "0.5px",
-        padding: "0.6em 1.2em "
-      }}
-      value={countToSet}
-      onChange={(e) => setCountToSet(Number(e.target.value))}
-      type="text"
-
-      
-      />
-      <button
-      style={{margin: "0 5px"}}
-      onClick={() => {
-        setCount(Number(countToSet))
-        setCountToSet(0);
-      }}
-      >
-        Set to {countToSet}
-
-      </button>
-    </div>
-     
-       
-    </>
-  )
+  );
 }
 
-export default App
+// setQueue([...queue, { ...customer, id: Date.now(), status: "waiting" }])
+// ...queue -- jo purana data tha usai copy karo usai hatana nahin hai refresh ka baad
+// ...customer -- jo naya data aa raha hai usi bhi andar dalo id status apni aur sai add karo
+//   )
 
-{/* <button onClick={ () => {}} style={{margin: "0 5px" }}>Reset</button> */}
+// 👉 पुरानी queue को copy करो
+// 👉 नया customer object बनाओ
+// 👉 उसमें id और status add करो
+// 👉 queue में push कर दो
+
+// 💡 React में यह pattern बहुत common है:
+
+// setState([...oldData, newData])
+
+export default App;
